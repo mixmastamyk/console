@@ -232,7 +232,7 @@ def detect_terminal_level():
 
     # https://bugzilla.redhat.com/show_bug.cgi?id=1173688 - obsolete?
     if (
-        env.COLORTERM in ('truecolor', '24bit')
+        env.COLORTERM in ('truecolor', '24bit', 'kmscon')
         or WSL
         or TERM.endswith('-direct')
     ):
@@ -415,6 +415,15 @@ def is_a_tty(stream=sys.stdout):
     return result
 
 
+def _hex_to_rgb(hexstr):  # there is another vtrgb format
+    ''' convert hex str to triple int. '''
+    hexstr = hexstr.lstrip('#')
+    return tuple(
+        int(hexstr[i:i+2], 16)
+        for i in (0, 2, 4)
+    )
+
+
 def parse_vtrgb(path='/etc/vtrgb'):
     ''' Parse the color table for the Linux console.
 
@@ -426,10 +435,13 @@ def parse_vtrgb(path='/etc/vtrgb'):
     try:
         with open(path) as infile:
             for i, line in enumerate(infile):
-                row = tuple(int(val) for val in line.split(','))
+                if ',' in line:     # there are two vtrgb formats
+                    row = tuple(int(val) for val in line.split(','))
+                    if i == 2:  # failsafe
+                        break
+                elif '#' in line:  # there is another vtrgb format, #rrggbb
+                    row = _hex_to_rgb(line)
                 table.append(row)
-                if i == 2:  # failsafe
-                    break
 
         palette = tuple(zip(*table))  # swap rows to columns
     except OSError:

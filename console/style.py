@@ -231,6 +231,8 @@ class EffectsPalette(_MonochromePaletteBuilder):
     # kitty extensions - https://sw.kovidgoyal.net/kitty/protocol-extensions.html
     # experimental - subject to change, vte also:
     curly_underline  = ('4:3', EffectsTerminator.underline)
+    dotted_underline = ('4:4', EffectsTerminator.underline)
+    dashed_underline = ('4:5', EffectsTerminator.underline)
 
     # rarely, if ever implemented
     frame           = (51, EffectsTerminator.frame)
