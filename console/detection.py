@@ -441,6 +441,8 @@ def parse_vtrgb(path='/etc/vtrgb'):
                         break
                 elif '#' in line:  # there is another vtrgb format, #rrggbb
                     row = _hex_to_rgb(line)
+                else:
+                    continue
                 table.append(row)
 
         palette = tuple(zip(*table))  # swap rows to columns
