@@ -864,6 +864,22 @@ if True:  # fold
         assert str(pb(1)) == '[##############################]   +'
         assert str(pb(1.03)) == '[##############################> ERR'
 
+    def test_progress_custom_total():
+
+        pb = ProgressBar(total=8, theme='basic', clear_left=False, width=36)
+        assert str(pb(4)).endswith('50%')
+        assert not pb.done
+        pb(8)
+        assert pb.done
+
+    def test_progress_iterable(capsys):
+
+        items = ['one', 'two']
+        pb = ProgressBar(items, theme='basic', clear_left=False, width=36)
+        assert list(pb) == items
+        assert '50%' in capsys.readouterr().out
+        assert pb.done
+
     def test_progress_solid():
 
         pb = ProgressBar(theme='solid', width=32)
